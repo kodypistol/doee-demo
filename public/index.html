@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Title</title>
+  </head>
+  <body>
+    <section>
+      <h2>Contrôler la LED</h2>
+      <div>
+        <button onclick="sendCommand({led: 1})">Allumer</button>
+        <button onclick="sendCommand({led: 0})">Éteindre</button>
+      </div>
+    </section>
+  </body>
+  <script>
+    const WS_URL = "ws://localhost:3000";
+
+    let ws = null;
+
+    function connect() {
+      ws = new WebSocket(WS_URL);
+
+      ws.onopen = () => {
+        console.log("connecté au serveur");
+      };
+
+      ws.onmessage = (event) => {
+        const data = event.data;
+
+        console.log("reçu de la data depuis le serveur", JSON.parse(data));
+      };
+
+      ws.onclose = () => {
+        console.log("déconnecté");
+
+        setTimeout(connect, 2000);
+      };
+
+      ws.onerror = (error) => {
+        console.error(error);
+      };
+    }
+
+    function sendCommand(data) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        const message = JSON.stringify(data);
+        ws.send(message);
+      } else {
+        console.log("non connecté au serveur");
+      }
+    }
+
+    connect();
+  </script>
+</html>
